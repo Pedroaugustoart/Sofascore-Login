@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sofascore - Login</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #000000;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  .phone {
+    width: 100%;
+    max-width: 480px;
+    background: #000000;
+    border-radius: 46px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 40px rgba(0,0,0,0.6);
+  }
+
+  /* ---- FUNDO EM "DEGRAU" (igual ao print) ---- */
+  .blue { background: #3355f7; }
+
+  .top-solid {
+    height: 130px;
+  }
+
+  .top-step {
+    display: flex;
+  }
+  .top-step .fill {
+    width: 64%;
+    height: 170px;
+    border-radius: 0 0 44px 0;
+  }
+  .top-step .empty {
+    width: 36%;
+  }
+
+  .bottom-step {
+    display: flex;
+    margin-top: -1px;
+  }
+  .bottom-step .empty {
+    width: 64%;
+  }
+  .bottom-step .fill {
+    width: 36%;
+    height: 150px;
+    border-radius: 44px 0 0 0;
+  }
+
+  .bottom-solid {
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ---- CARD ---- */
+  .card {
+    background: #171923;
+    border-radius: 28px;
+    width: 88%;
+    margin: -95px auto -80px auto;
+    padding: 40px 32px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    position: relative;
+    z-index: 2;
+  }
+
+  .card h1 {
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin-bottom: 28px;
+  }
+
+  label {
+    display: block;
+    color: #cfd2dc;
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+
+  input {
+    width: 100%;
+    background: transparent;
+    border: 1.5px solid #4a4d5c;
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: #ffffff;
+    font-size: 15px;
+    margin-bottom: 20px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus { border-color: #3355f7; }
+  input.error { border-color: #ff5c5c; }
+
+  .error-msg {
+    color: #ff5c5c;
+    font-size: 12px;
+    margin: -16px 0 16px 0;
+    min-height: 14px;
+  }
+
+  .links { margin-bottom: 24px; }
+
+  .links a {
+    display: block;
+    color: #cfd2dc;
+    font-size: 14px;
+    text-decoration: none;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .links a:hover { text-decoration: underline; }
+
+  .social-btn {
+    width: 100%;
+    background: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #171923;
+    cursor: pointer;
+    margin-bottom: 16px;
+    transition: transform 0.1s, box-shadow 0.2s;
+  }
+  .social-btn:hover { box-shadow: 0 4px 14px rgba(255,255,255,0.15); }
+  .social-btn:active { transform: scale(0.98); }
+  .social-btn svg { width: 24px; height: 24px; flex-shrink: 0; }
+
+  .terms {
+    text-align: center;
+    font-size: 13px;
+    color: #cfd2dc;
+    margin-top: 24px;
+    line-height: 1.6;
+  }
+  .terms a { color: #6c8dff; text-decoration: none; }
+
+  .btn-submit {
+    width: 100%;
+    background: #3355f7;
+    border: none;
+    border-radius: 10px;
+    padding: 15px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: background 0.2s, opacity .2s;
+  }
+  .btn-submit:hover { background: #2846d8; }
+  .btn-submit:disabled { opacity: .6; cursor: default; }
+
+  /* ---- LOGO SOFASCORE ---- */
+  .logo-text {
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #22c55e;
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 10;
+    max-width: 90%;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <div class="top-solid blue"></div>
+  <div class="top-step">
+    <div class="fill blue"></div>
+    <div class="empty"></div>
+  </div>
+
+  <div class="card">
+    <h1>Um mundo de estatísticas na palma da sua mão-de graça.</h1>
+
+    <form id="loginForm" novalidate>
+      <label for="email">Seu email:</label>
+      <input type="text" id="email" name="email" autocomplete="email">
+      <div class="error-msg" id="emailError"></div>
+
+      <label for="senha">Sua Senha:</label>
+      <input type="password" id="senha" name="senha" autocomplete="current-password">
+      <div class="error-msg" id="senhaError"></div>
+
+      <div class="links">
+        <a href="#" id="forgotPassword">Esqueci minha senha</a>
+        <a href="#" id="createAccount">Criar conta</a>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">Entrar</button>
+
+      <button type="button" class="social-btn" id="googleBtn">
+        <svg viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59A14.5 14.5 0 0 1 9.5 24c0-1.59.27-3.13.75-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.88.93 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.97 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Fazer login com Google
+      </button>
+
+      <button type="button" class="social-btn" id="facebookBtn">
+        <svg viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="24" fill="#1877F2"/>
+          <path fill="#fff" d="M32.7 30.9l1.1-7h-6.7v-4.7c0-2 1-3.9 3.9-3.9h3V9.1s-2.8-.5-5.6-.5c-5.7 0-9.5 3.5-9.5 9.7v5.6h-6.4v7h6.4V39c3 .5 6 .5 9 0V30.9h5.8z"/>
+        </svg>
+        Fazer login com Facebook
+      </button>
+    </form>
+
+    <div class="terms">
+      Ao fazer login você concorda com os nossos<br>
+      <a href="#">Termos e Condições e Política de Privacidade</a>
+    </div>
+  </div>
+
+  <div class="bottom-step">
+    <div class="empty"></div>
+    <div class="fill blue"></div>
+  </div>
+  <div class="bottom-solid blue">
+    <div class="logo-text">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+        <rect x="0" y="0" width="14" height="14" rx="3" fill="#ffffff"/>
+        <rect x="18" y="0" width="14" height="6" rx="2" fill="#ffffff"/>
+        <rect x="0" y="18" width="6" height="14" rx="2" fill="#ffffff"/>
+      </svg>
+      Sofascore
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const form = document.getElementById('loginForm');
+  const emailInput = document.getElementById('email');
+  const senhaInput = document.getElementById('senha');
+  const emailError = document.getElementById('emailError');
+  const senhaError = document.getElementById('senhaError');
+  const toast = document.getElementById('toast');
+  const submitBtn = document.getElementById('submitBtn');
+
+  function showToast(msg, isError = false) {
+    toast.textContent = msg;
+    toast.style.background = isError ? '#ff5c5c' : '#22c55e';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3200);
+  }
+
+  function validateEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+
+  function clearErrors() {
+    emailError.textContent = '';
+    senhaError.textContent = '';
+    emailInput.classList.remove('error');
+    senhaInput.classList.remove('error');
+  }
+
+  // Validação no front + chamada real para a API Node.js
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+    let valid = true;
+
+    const email = emailInput.value.trim();
+    const senha = senhaInput.value;
+
+    if (!email) {
+      emailError.textContent = 'Digite seu email.';
+      emailInput.classList.add('error');
+      valid = false;
+    } else if (!validateEmail(email)) {
+      emailError.textContent = 'Email inválido.';
+      emailInput.classList.add('error');
+      valid = false;
+    }
+
+    if (!senha) {
+      senhaError.textContent = 'Digite sua senha.';
+      senhaInput.classList.add('error');
+      valid = false;
+    } else if (senha.length < 6) {
+      senhaError.textContent = 'A senha deve ter no mínimo 6 caracteres.';
+      senhaInput.classList.add('error');
+      valid = false;
+    }
+
+    if (!valid) {
+      showToast('Corrija os campos destacados.', true);
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Entrando...';
+
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, senha })
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        // Token retornado pelo backend (JWT)
+        localStorage.setItem('sofascore_token', data.token);
+        showToast('Login realizado com sucesso! Bem-vindo, ' + data.nome + '! ✅');
+        form.reset();
+      } else {
+        showToast(data.message || 'Email ou senha incorretos.', true);
+      }
+    } catch (err) {
+      showToast('Não foi possível conectar ao servidor.', true);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Entrar';
+    }
+  });
+
+  document.getElementById('forgotPassword').addEventListener('click', (e) => {
+    e.preventDefault();
+    showToast('Redirecionando para recuperação de senha...');
+  });
+
+  document.getElementById('createAccount').addEventListener('click', async (e) => {
+    e.preventDefault();
+    const email = prompt('Digite o email para criar a conta:');
+    if (!email) return;
+    const senha = prompt('Digite uma senha (mín. 6 caracteres):');
+    if (!senha) return;
+    const nome = prompt('Digite seu nome:') || 'Usuário';
+
+    try {
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, senha, nome })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast('Conta criada com sucesso! Agora faça login.');
+      } else {
+        showToast(data.message || 'Erro ao criar conta.', true);
+      }
+    } catch (err) {
+      showToast('Não foi possível conectar ao servidor.', true);
+    }
+  });
+
+  document.getElementById('googleBtn').addEventListener('click', () => {
+    showToast('Login com Google (a implementar via OAuth)');
+  });
+
+  document.getElementById('facebookBtn').addEventListener('click', () => {
+    showToast('Login com Facebook (a implementar via OAuth)');
+  });
+</script>
+
+</body>
+</html>
